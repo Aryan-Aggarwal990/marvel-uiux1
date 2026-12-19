@@ -10,6 +10,10 @@ create table if not exists public.luckychatora_photos (
 
 alter table public.luckychatora_photos enable row level security;
 
+-- Newer projects don't expose new tables to the site automatically.
+grant select on public.luckychatora_photos to anon, authenticated;
+grant insert, delete on public.luckychatora_photos to authenticated;
+
 create policy "Anyone can view photos" on public.luckychatora_photos
   for select using (true);
 create policy "Users add their own photos" on public.luckychatora_photos
