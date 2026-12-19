@@ -17,6 +17,23 @@ With login set up, you can log in on the site and add or delete photos from the 
 
 With `config.js` left empty, the login is hidden and only the photos listed in `script.js` show.
 
+## Putting it online (Netlify)
+
+`netlify.toml` at the repo root tells Netlify to publish this folder with no build step.
+In Netlify: **Add new site → Import an existing project → GitHub → marvel-uiux1 → Deploy**.
+Every push to `main` then updates the site.
+
+## Login and saved photos (optional, Supabase)
+
+With login set up, you can log in on the site and add or delete photos from the browser; they are saved in Supabase and everyone visiting sees them.
+
+1. In your Supabase project, open the SQL editor and run `supabase-setup.sql`.
+2. Put your project URL and publishable key in `config.js` (Project Settings → API).
+3. Open the site, click **Login → Sign up**, and confirm your email if asked.
+4. Then turn off new sign-ups (Authentication → Sign In / Providers → "Allow new users to sign up") so only you can add photos.
+
+With `config.js` left empty, the login is hidden and only the photos listed in `script.js` show.
+
 ## Putting it online (GitHub Pages)
 
 `.github/workflows/luckychatora-pages.yml` publishes this folder whenever it changes on `main`.
