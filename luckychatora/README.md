@@ -2,9 +2,9 @@
 
 A small personal photo website (plain HTML/CSS/JS).
 
-1. Put your pictures in `photos/` (use `profile.jpg` for the round profile photo).
-2. List gallery pictures in `script.js` in the `photos` array.
-3. Open `index.html` in a browser.
+- **Profile photo:** add `photos/profile.jpg`. Until then a round "L" is shown.
+- **Gallery:** log in on the site and use **Add photo**. You can also put files in `photos/` and list them in the `photos` array in `script.js`.
+- Click a photo to view it large. The site follows the visitor's light/dark setting.
 
 ## Login and saved photos (optional, Supabase)
 
