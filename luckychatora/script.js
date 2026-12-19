@@ -84,7 +84,11 @@ if (sb) {
 
   $("signup-btn").addEventListener("click", async () => {
     if (!$("login-form").reportValidity()) return;
-    const { data, error } = await sb.auth.signUp(credentials());
+    // Send the confirmation link back to this site, not the project's default Site URL.
+    const { data, error } = await sb.auth.signUp({
+      ...credentials(),
+      options: { emailRedirectTo: location.origin + location.pathname },
+    });
     if (error) say("Sign up failed: " + error.message);
     else if (!data.session) say("Check your email to confirm your account, then log in.");
   });

@@ -1,0 +1,4 @@
+# Netlify serves only the Luckychatora site; the Vite app deploys on Vercel.
+[build]
+  publish = "luckychatora"
+  command = ""
