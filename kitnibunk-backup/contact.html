@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contact | Kitni bunk kar sakta hoon?</title>
+<meta name="description" content="Kitni bunk kar sakta hoon? team se contact karo: feedback, bug report ya naya bahana bhejo.">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><a href="/">Kitni bunk kar sakta hoon?</a></header>
+<main><article>
+<h1>Contact</h1>
+<p>Feedback, bug, naya feature ka idea, ya koi mast bahana jo site pe aana chahiye? Neeche form bharo. Hum jaldi reply karne ki koshish karenge.</p>
+
+<!-- Netlify Forms collects submissions; they show up in the Netlify dashboard under Forms. -->
+<form name="contact" method="POST" action="thanks.html" data-netlify="true" netlify-honeypot="company">
+  <input type="hidden" name="form-name" value="contact">
+  <p hidden><label>Company <input name="company"></label></p>
+  <label for="cname">Naam</label>
+  <input id="cname" name="name" autocomplete="name" required maxlength="80">
+  <label for="cemail">Email</label>
+  <input id="cemail" name="email" type="email" autocomplete="email" required maxlength="120">
+  <label for="cmsg">Message</label>
+  <textarea id="cmsg" name="message" rows="6" required maxlength="2000"></textarea>
+  <button type="submit">Bhejo</button>
+</form>
+<p class="mut">Aapka email sirf reply ke liye use hoga. <a href="privacy.html">Privacy Policy</a> dekho.</p>
+</article></main>
+<footer><nav><a href="/">Calculator</a><a href="about.html">About</a><a href="contact.html">Contact</a><a href="privacy.html">Privacy Policy</a></nav></footer>
+</body>
+</html>

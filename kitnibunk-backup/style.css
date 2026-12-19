@@ -1,0 +1,23 @@
+/* Shared look for the info and article pages; index.html keeps its own inline styles. */
+:root{color-scheme:light dark;--bg:light-dark(#ffd400,#16140a);--card:light-dark(#fff,#24211a);--ink:light-dark(#111,#f5f1e0);--mut:light-dark(#555,#b8b29a);--line:light-dark(#111,#3a3628);--acc:light-dark(#111,#ffd400);--accInk:light-dark(#ffd400,#111)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 Inter,system-ui,sans-serif;overflow-x:clip}
+header,main,footer{max-width:760px;margin:0 auto;padding:0 16px}
+header{padding-top:18px}
+header a{font:400 20px "Archivo Black",Impact,sans-serif;color:var(--ink);text-decoration:none}
+main{padding-block:20px 40px}
+article{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:22px}
+h1{font:400 clamp(30px,6vw,44px)/1.1 "Archivo Black",Impact,sans-serif;margin:0 0 14px}
+h2{font:400 22px/1.2 "Archivo Black",Impact,sans-serif;margin:28px 0 8px}
+p,li{max-width:68ch}
+a{color:inherit}
+.cta{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;margin-top:18px;border-radius:24px;background:var(--acc);color:var(--accInk);font-weight:700;text-decoration:none}
+.box{background:color-mix(in srgb,var(--bg) 35%,var(--card));border-radius:12px;padding:12px 14px;margin:14px 0}
+code{font-size:15px;overflow-wrap:anywhere}
+small,.mut{color:var(--mut)}
+label{display:block;font-weight:600;margin-top:12px}
+input,textarea{width:100%;min-height:44px;font:16px Inter,sans-serif;padding:8px 10px;border:2px solid var(--line);border-radius:10px;background:transparent;color:var(--ink)}
+button{min-height:48px;padding:0 22px;margin-top:14px;border:0;border-radius:24px;background:var(--acc);color:var(--accInk);font:700 16px Inter,sans-serif;cursor:pointer}
+a:focus-visible,input:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid #c4161c;outline-offset:2px}
+footer{padding-bottom:32px;font-size:14px}
+footer nav{display:flex;flex-wrap:wrap;gap:8px 16px}

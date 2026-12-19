@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bunk calculator</title>
+<meta name="claude:search" content="A college attendance calculator. Enter classes attended and total classes for each subject, pick a target like 75%, and it tells you how many classes you can still skip or how many you must attend in a row. A weekly timetable shows which classes are safe to skip on any day. Extras: a Hinglish roast of your attendance, a shareable Wrapped-style image card, a funny excuse generator and a friends leaderboard built from share codes. Bold yellow and black look.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffd400,#16140a);--card:light-dark(#fff,#24211a);--ink:light-dark(#111,#f5f1e0);--mut:light-dark(#555,#b8b29a);--line:light-dark(#111,#3a3628);--ok:light-dark(#0a7d3b,#4ade80);--bad:light-dark(#c4161c,#ff6b6b);--acc:light-dark(#111,#ffd400);--accInk:light-dark(#ffd400,#111)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+main{max-width:760px;margin:0 auto;padding:28px 16px 48px}
+h1{font:400 clamp(32px,7vw,52px)/1.05 "Archivo Black",Impact,sans-serif;margin:0 0 8px}
+.sub{margin:0 0 22px;opacity:.8}
+.hero{background:var(--acc);color:var(--accInk);border-radius:18px;padding:22px;margin-bottom:18px}
+.hero b{display:block;font:400 clamp(40px,11vw,72px)/1 "Archivo Black",Impact,sans-serif}
+.hero span{font-weight:600}
+.roast{margin:12px 0 0;font-size:18px;font-weight:700}
+.bar{height:10px;background:color-mix(in srgb,var(--accInk) 25%,transparent);border-radius:9px;margin-top:14px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accInk)}
+.tgt{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px;font-weight:600}
+.tgt select{min-height:44px;padding:0 12px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:700 16px Inter,sans-serif}
+details.box>summary{font:400 22px/1.2 "Archivo Black",Impact,sans-serif;cursor:pointer;min-height:44px;display:flex;align-items:center;list-style:none}
+details.box>summary::after{content:"＋";margin-left:auto;font:700 22px Inter,sans-serif}
+details.box[open]>summary::after{content:"－"}
+details.box[open]>summary{margin-bottom:10px}
+summary::-webkit-details-marker{display:none}
+.tt{margin-top:10px}.tt>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;font-size:15px}
+summary:focus-visible,select:focus-visible{outline:3px solid var(--bad);outline-offset:2px}
+.sub-card{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:8px;align-items:center}
+.nums{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:8px}
+label{font-size:13px;color:var(--mut);font-weight:600}
+input{width:100%;min-height:44px;font:16px Inter,sans-serif;padding:8px 10px;border:2px solid var(--line);border-radius:10px;background:transparent;color:var(--ink)}
+input.name{font-weight:700}
+input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--bad);outline-offset:2px}
+.del{width:44px;height:44px;border:0;background:transparent;color:var(--mut);font-size:22px;cursor:pointer;border-radius:10px}
+.nm{display:block;font:400 22px/1.2 "Archivo Black",Impact,sans-serif;overflow-wrap:anywhere}
+.res{margin-top:4px;font-weight:700;font-size:18px}
+.tt label{display:block;margin-top:8px}
+.res.ok{color:var(--ok)}.res.bad{color:var(--bad)}
+.res small{display:block;font-weight:400;color:var(--mut)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+.btn{min-height:48px;padding:0 20px;border:0;border-radius:24px;background:var(--acc);color:var(--accInk);font:700 16px Inter,sans-serif;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.btn.ghost{background:var(--card);color:var(--ink);border:2px solid var(--line)}
+.note{font-size:13px;opacity:.75;margin-top:22px}
+[hidden]{display:none!important}
+.steps{margin:0 0 20px;padding-left:22px;font-weight:600}.steps li{margin:2px 0}
+.quick{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:10px}
+.quick button{min-height:48px;border-radius:12px;font:700 16px Inter,sans-serif;cursor:pointer;border:2px solid var(--line);background:transparent;color:var(--ink)}
+.quick .go{background:var(--acc);color:var(--accInk);border-color:var(--acc)}
+.hint{font-size:14px;color:var(--mut)}
+.link{background:none;border:0;padding:0 4px;min-height:44px;color:inherit;font:inherit;text-decoration:underline;cursor:pointer}
+.foot{margin-top:28px;font-size:14px}.foot h2{font:400 20px "Archivo Black",Impact,sans-serif;margin:0 0 8px}
+.foot ul{margin:0 0 14px;padding-left:20px}.foot li{margin:4px 0}.foot a{color:inherit}
+.foot nav{display:flex;flex-wrap:wrap;gap:8px 16px}
+.days{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center}
+.days label{width:100%}
+.days button,.dpick button{min-width:44px;min-height:44px;padding:0 8px;border:2px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);font:600 14px Inter,sans-serif;cursor:pointer}
+.days button.on{background:var(--acc);color:var(--accInk);border-color:var(--acc)}
+.box{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:16px;margin:18px 0}
+.box h2{font:400 24px/1.1 "Archivo Black",Impact,sans-serif;margin:0 0 10px}
+.box p{margin:0 0 10px}
+.dpick{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.dpick button[aria-pressed=true]{background:var(--acc);color:var(--accInk);border-color:var(--acc)}
+.pl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:10px 0;border-top:1px solid color-mix(in srgb,var(--line) 25%,transparent)}
+.pl b{display:block}.ok{color:var(--ok)}.bad{color:var(--bad)}
+.pl span{font-size:14px;font-weight:600}
+.mini{display:flex;gap:6px;flex-wrap:wrap}
+.mini button{min-height:44px;padding:0 12px;border:2px solid var(--line);border-radius:22px;background:transparent;color:var(--ink);font:600 14px Inter,sans-serif;cursor:pointer}
+.verdict{font-weight:700;margin:4px 0 0}
+.excuse{font-size:20px;font-weight:700;min-height:2.6em}
+#wrapImg{display:block;width:100%;max-width:360px;border-radius:14px;margin:12px 0}
+.lb{list-style:none;margin:10px 0;padding:0}
+.lb li{display:grid;grid-template-columns:2em minmax(0,1fr) auto 44px;gap:8px;align-items:center;padding:8px 0;border-top:1px solid color-mix(in srgb,var(--line) 25%,transparent)}
+.lb li.me{font-weight:700}
+.lb .n{overflow-wrap:anywhere}
+.two{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-bottom:10px}
+.msg{font-size:14px;font-weight:600;min-height:1.4em}
+#gate{max-width:480px;margin:0 auto;padding:28px 16px 48px}
+#gate .box{margin:0}#gate label{display:block;margin-top:12px}
+#gate .actions{margin-top:16px}#gate .skip{margin-top:14px}
+body.gated main{display:none}body:not(.gated) #gate{display:none}
+.acct{margin:0 0 18px;font-weight:600;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}.acct .login{min-height:44px;padding:0 18px}
+</style>
+</head>
+<body>
+<!-- Login screen shown first to visitors who aren't logged in; they can still skip to the calculator. -->
+<section id="gate" aria-labelledby="gateTitle">
+  <h1 id="gateTitle">Kitni bunk kar sakta hoon?</h1>
+  <p class="sub">Login karo aur apni attendance har phone aur laptop pe save rakho.</p>
+  <form class="box" id="gateForm">
+    <h2>Login</h2>
+    <label for="gEmail">Email</label>
+    <input id="gEmail" type="email" required autocomplete="email" placeholder="tum@example.com">
+    <label for="gPw">Password</label>
+    <input id="gPw" type="password" required minlength="6" autocomplete="current-password" placeholder="kam se kam 6 characters">
+    <div class="actions">
+      <button class="btn" type="submit">Login karo</button>
+      <button class="btn ghost" type="button" id="gSignup">Naya account banao</button>
+    </div>
+    <p class="msg" id="gMsg" role="status"></p>
+  </form>
+  <button class="link skip" type="button" id="gSkip">Abhi nahi, seedha calculator kholo →</button>
+</section>
+<script>
+// Decide before first paint, so logged-in users never see the login screen flash.
+try{if(!localStorage.getItem('sb-cwlntjuwifnhtckqqgkx-auth-token')&&!sessionStorage.getItem('bunk-skip-login'))document.body.classList.add('gated')}catch(e){}
+</script>
+<main>
+  <h1>Kitni bunk kar sakta hoon?</h1>
+  <p class="acct" id="acct"><a class="btn ghost login" href="login.html">🔐 Login karo</a> <span>taaki data har phone pe save rahe</span></p>
+  <ol class="steps" id="steps"><li>Subject ka naam likho</li><li>Kitni classes gaye, kitni hui, daalo</li><li>Hisaab turant dikhega 👇</li></ol>
+
+  <section class="hero" aria-live="polite">
+    <span>Overall attendance</span>
+    <b id="ovPct">–</b>
+    <span id="ovMsg"></span>
+    <div class="bar"><i id="ovBar" style="width:0"></i></div>
+    <p class="roast" id="roast"></p>
+  </section>
+
+  <div class="tgt">
+    <label for="tgtSel">College ka target:</label>
+    <select id="tgtSel"><option value="60">60%</option><option value="65">65%</option><option value="75">75%</option><option value="80">80%</option><option value="85">85%</option></select>
+  </div>
+
+
+  <div id="list"></div>
+
+  <div class="actions">
+    <button class="btn" id="add">+ Subject add karo</button>
+    <a class="btn ghost" id="share" href="#" target="_blank" rel="noopener">WhatsApp pe share karo</a>
+  </div>
+
+  <details class="box">
+    <summary>Aaj kaunsi class chhodun? 🤔</summary>
+    <p class="hint">Pehle har subject ke ✏️ Edit mein uske din chuno, phir yahan din dekho.</p>
+    <div class="dpick" id="dpick" role="group" aria-label="Day"></div>
+    <div id="planList"></div>
+    <p class="verdict" id="dayVerdict"></p>
+  </details>
+
+  <details class="box">
+    <summary>Bunk Wrapped 📸</summary>
+    <p>Apna semester ek card mein. Image save karo aur story pe daalo.</p>
+    <button class="btn" id="wrapBtn">Mera card banao</button>
+    <img id="wrapImg" alt="Bunk Wrapped card" hidden>
+    <div class="mini" id="wrapAct" hidden><a class="btn ghost" id="wrapDl" download="bunk-wrapped.png" href="#">Download</a></div>
+    <p class="msg" id="wrapMsg"></p>
+  </details>
+
+  <details class="box">
+    <summary>Bahana generator 🎲</summary>
+    <p class="excuse" id="excuse" aria-live="polite">Aaj class kyun nahi aaya? Button dabao.</p>
+    <div class="mini"><button id="exNew">Naya bahana</button><button id="exCopy">Copy</button></div>
+    <p class="msg" id="exMsg"></p>
+  </details>
+
+  <details class="box">
+    <summary>Dosto ka leaderboard 🏆</summary>
+    <p>Apna code group mein bhejo, doston ke codes yahan paste karo. Dekho sabse bada bunker kaun hai.</p>
+    <label for="meName">Tumhara naam</label>
+    <div class="two"><input id="meName" maxlength="30" placeholder="Naam"><button class="btn" id="myCode">Mera code copy</button></div>
+    <label for="codeIn">Dost ka code</label>
+    <div class="two"><input id="codeIn" placeholder="BUNK-..."><button class="btn ghost" id="addCode">Add</button></div>
+    <p class="msg" id="lbMsg"></p>
+    <ol class="lb" id="lb"></ol>
+  </details>
+
+  <p class="note">Login nahi kiya toh sab data sirf aapke browser mein save hota hai, codes bhi. <button class="link" id="reset">Sab clear karo</button></p>
+
+  <footer class="foot">
+    <h2>Attendance guides</h2>
+    <ul>
+      <li><a href="attendance-kaise-calculate-karein.html">Attendance percentage kaise calculate karein</a></li>
+      <li><a href="75-percent-attendance-rule.html">75% attendance rule kya hai</a></li>
+      <li><a href="medical-leave-attendance.html">Medical leave aur attendance</a></li>
+      <li><a href="attendance-kam-hai-kya-karein.html">Attendance kam hai? Ab kya karein</a></li>
+    </ul>
+    <nav><a href="about.html">About</a><a href="contact.html">Contact</a><a href="privacy.html">Privacy Policy</a></nav>
+  </footer>
+</main>
+
+<!-- Self-hosted: some Indian ISPs block cdn.jsdelivr.net, which hid the login. -->
+<script src="vendor/supabase-2.117.2.js"></script>
+<script src="account.js"></script>
+<script>
+{
+// Integer math so 75% of 40 is exact, no float rounding.
+const canBunk=(a,n,p)=>Math.floor((100*a-p*n)/p);          // more classes skippable while staying >= p%
+const mustAttend=(a,n,p)=>Math.ceil((p*n-100*a)/(100-p));   // classes to attend in a row to reach p%
+console.assert(canBunk(30,40,75)===0&&canBunk(33,40,75)===4&&mustAttend(20,30,75)===10&&mustAttend(30,40,75)===0,'bunk math');
+
+const KEY='bunk-calc-v1';
+const DAYS=['Mon','Tue','Wed','Thu','Fri','Sat'];
+// New visitors start with one empty subject, ready to fill in.
+const sample={p:75,subs:[{name:'',a:0,n:0,days:[0,0,0,0,0,0]}],me:'',friends:[]};
+let day=(new Date().getDay()+6)%7; if(day>5)day=0; // Sunday -> show Monday
+let state;
+// t = time of the last real edit, so login sync can tell which copy is newer.
+let lastSaved='';
+const save=()=>{const{t,...rest}=state,j=JSON.stringify(rest);
+  if(j!==lastSaved){if(lastSaved)state.t=Date.now(),push();lastSaved=j}
+  try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}};
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const $=id=>document.getElementById(id);
+const copy=async(txt,msgEl,ok)=>{try{await navigator.clipboard.writeText(txt);msgEl.textContent=ok}catch(e){msgEl.textContent='Copy nahi hua, haath se select karke copy karo'}};
+
+const ROASTS={
+  top:['Bhai tu padhne aaya hai ya professor banne? 🤓','Itni attendance? Teacher ka favourite hai kya tu','Thoda jee le bhai, canteen bhi campus ka hissa hai','Tera attendance dekh ke register bhi sharma gaya','Bhai college ki bench pe tera naam khud gaya hoga','Topper ban ke kya karega, thoda bunk bhi seekh le 😌','Proxy lagane waale tujhe dekh ke berozgaar ho gaye','Winter break mein bhi class dhoondhega kya tu? ❄️'],
+  safe:['Mast chal raha hai, ek bunk toh banta hai 😎','Balance perfect hai, legend behaviour','Na zyada padhaku, na debarred. Sahi khiladi','Bunk bhi, attendance bhi. Tu toh CEO material hai','Chill kar, abhi canteen ka time hai ☕','Smart bunker detected. Respect 🫡','Isko kehte hain calculated risk','Winter break se pehle ek chhota trailer bunk le le'],
+  edge:['Talwar ki dhaar pe chal raha hai 😬','Ek aur bunk aur seedha HOD ka cabin','Bhai risk mat le, border pe khada hai','Ab bunk kiya toh medical certificate bhi nahi bachayega','Kal subah 8 baje wali class mat chhodna, warna game over','Attendance ICU mein hai, sambhal le bhai 🚑','Ek galti aur tu detention list mein trending hoga','End sem aa gaye bhai, ab bunk ka shauk band kar'],
+  low:['Debarred hone ki taiyari chal rahi hai 💀','Mummy ko abhi se bata de beta','Teacher tera naam bhool gayi hogi ab tak 😭','Bhai tu student hai ya guest appearance? 🎬','College tujhe alumni samajhne laga hai','Ab toh proxy bhi tujhe pehchaan nahi paayega','Exam hall ka raasta yaad hai na? 🗺️','Fees bhari hai toh kabhi kabhi aa bhi jaya kar','Ab toh attendance ke liye bhi supplementary chahiye 📉']
+};
+const EXCUSES=['WiFi ka router gir gaya tha, usse hospital le gaya 🏥','Alarm ne strike kar di thi, union ka mamla hai','Mummy ne kaha aaj ghar ka kaam zaroori hai, aur mummy ki baat kaun taale','Raste mein ek kutta mila, usne jaane hi nahi diya 🐕','Laptop update ho raha tha, 47% pe atka tha','Main toh aaya tha, aap hi nahi dikhe sir','Canteen mein samosa khatam ho raha tha, emergency thi','Phone ki battery 1% thi, ghar se nikalna safe nahi tha','Kal raat DSA itna padha ki subah dimaag ne leave le li','Hostel ka geyser kharab tha, bina nahaaye aata toh aap hi bhaga dete','Auto waale ne galat college chhod diya, wahan bhi class attend kar li 🛺','Sapne mein aapki class attend kar raha tha, jaagna bhool gaya','Ghar pe rishtedaar aaye the, unhe lockdown se bhi zyada time lag gaya','Lift mein phans gaya tha, aur seedhiyon se mujhe allergy hai','Group project ke liye library gaya tha, wahan so gaya 📚','Dost ka breakup hua tha, emotional support zaroori tha 💔','Mess ka khana kha liya tha, baaki aap samajh sakte ho 🤢','Cycle ki chain utar gayi, aur mera dil bhi','Assignment ki PDF banane mein poora din nikal gaya','Barish mein chhatri ud gayi, usse dhoondhne gaya tha ☔','Bus wale ne bola agla stop college hai, woh doosra shehar nikla','Meri attendance ka khayal rakhne ke liye aaj apna khayal rakha','Thand itni thi ki razai ne mujhe hostage bana liya 🥶','End sem ki taiyari ke liye self study chal rahi thi, aise hi','Kohra itna tha ki college dikha hi nahi 🌫️','Hostel ki chabi kho gayi, kamre se bahar nikal hi nahi paaya','Printer ne assignment chhaapne se mana kar diya, usse mana raha tha'];
+
+function verdict(a,n,p){
+  if(!(n>0))return{cls:'',txt:'Total classes daalo',why:''};
+  if(a>n)return{cls:'bad',txt:'Attended total se zyada nahi ho sakta',why:''};
+  const pct=(100*a/n).toFixed(1);
+  if(100*a>=p*n){const b=canBunk(a,n,p);return{cls:'ok',txt:b?`${b} class${b>1?'es':''} aur bunk kar sakte ho 😎`:'Ek bhi bunk nahi, bilkul border pe ho',why:`Abhi ${pct}%`}}
+  const m=mustAttend(a,n,p);return{cls:'bad',txt:`Lagatar ${m} class${m>1?'es':''} attend karo 📚`,why:`Abhi ${pct}%, target ${p}%`};
+}
+
+// Totals over valid subjects; bunks = classes missed.
+function stats(){
+  let A=0,N=0,top=null;
+  for(const s of state.subs){if(!(s.n>0)||s.a>s.n)continue;A+=s.a;N+=s.n;if(!top||s.n-s.a>top.n-top.a)top=s}
+  return{A,N,pct:N?100*A/N:0,bunks:N-A,top:top&&top.n-top.a>0?top:null};
+}
+function rank(st){const r=st.N?st.bunks/st.N:0;return r===0?'Sincere Topper 🤓':r<.05?'First Bench Warrior':r<.1?'Part-time Bunker':r<.15?'Canteen Regular ☕':r<.2?'Pro Bunker 😎':r<.25?'Bunk Legend 🔥':r<.35?'Proxy King 👑':'Debarred Speedrunner 💀'}
+
+function renderList(){
+  $('list').innerHTML=state.subs.map((s,i)=>`
+  <div class="sub-card">
+    <b class="nm" id="nm${i}">${esc(s.name)||'Naya subject'}</b>
+    <div class="res" id="res${i}"></div>
+    <div class="quick"><button class="go" data-qgo="${i}" aria-label="${esc(s.name||'Naya subject')}: class attend ki">✓ Aaj gaya</button><button data-qskip="${i}" aria-label="${esc(s.name||'Naya subject')}: class bunk ki">✗ Bunk kiya</button></div>
+    <details class="tt"${s.n?'':' open'}><summary>✏️ Edit</summary>
+      <label for="name${i}">Subject ka naam</label>
+      <div class="row"><input class="name" id="name${i}" data-i="${i}" data-k="name" value="${esc(s.name)}" placeholder="Jaise Maths"><button class="del" data-del="${i}" aria-label="Delete ${esc(s.name||'Naya subject')}">🗑️</button></div>
+      <div class="nums">
+        <div><label for="a${i}">Kitni gaye</label><input id="a${i}" data-i="${i}" data-k="a" type="number" inputmode="numeric" min="0" value="${s.n?s.a:''}" placeholder="jaise 28"></div>
+        <div><label for="n${i}">Kitni hui</label><input id="n${i}" data-i="${i}" data-k="n" type="number" inputmode="numeric" min="0" value="${s.n||''}" placeholder="jaise 34"></div>
+      </div>
+      <div class="days"><label>Kis din class hai? (optional)</label>${DAYS.map((d,j)=>`<button data-i="${i}" data-day="${j}" class="${s.days[j]?'on':''}" aria-label="${d}: ${s.days[j]} classes">${d}${s.days[j]>1?' ×'+s.days[j]:''}</button>`).join('')}</div>
+    </details>
+  </div>`).join('');
+  update();
+}
+
+function update(){
+  const p=state.p,st=stats();
+  state.subs.forEach((s,i)=>{const v=verdict(s.a,s.n,p),el=$('res'+i);el.className='res '+v.cls;el.textContent=v.txt;const sm=document.createElement('small');sm.textContent=v.why;el.append(sm)});
+  $('tgtSel').value=String(p);
+  if(st.N){$('ovPct').textContent=st.pct.toFixed(1)+'%';$('ovBar').style.width=Math.min(st.pct,100)+'%';
+    $('ovMsg').textContent=100*st.A>=p*st.N?`Overall ${canBunk(st.A,st.N,p)} classes ki chhutti bachi hai`:`Overall ${mustAttend(st.A,st.N,p)} classes lagatar attend karni padengi`;
+    const band=st.pct>=p+15?'top':st.pct>=p+5?'safe':st.pct>=p?'edge':'low',l=ROASTS[band];
+    $('roast').textContent=l[Math.floor(st.pct*10)%l.length]} // stable pick, so it doesn't flicker while typing
+  else{$('ovPct').textContent='–';$('ovBar').style.width='0';$('ovMsg').textContent='';$('roast').textContent=''}
+  $('steps').hidden=state.subs.some(s=>s.n>0); // guide only until real data exists
+  renderPlan();renderLb();
+  $('share').href='https://wa.me/?text='+encodeURIComponent('Bhai yeh dekh, batata hai kitni classes bunk kar sakte hain 75% bachake 😎 '+location.href.split('#')[0]);
+  save();
+}
+
+// Bunking k classes keeps a the same and adds k to n: safe while canBunk >= k.
+function renderPlan(){
+  const p=state.p;
+  $('dpick').innerHTML=DAYS.map((d,j)=>`<button data-d="${j}" aria-pressed="${j===day}">${d}</button>`).join('');
+  const today=state.subs.map((s,i)=>({s,i,k:s.days[day]})).filter(x=>x.k>0&&x.s.n>0&&x.s.a<=x.s.n);
+  $('planList').innerHTML=today.length?today.map(({s,i,k})=>{
+    const left=canBunk(s.a,s.n,p)-k,ok=left>=0;
+    return `<div class="pl"><div><b>${esc(s.name)}${k>1?' ×'+k:''}</b><span class="${ok?'ok':'bad'}">${ok?`Bunk safe ✅ (phir bhi ${left} bachengi)`:'Mat bunk karo ❌'}</span></div>
+    </div>`}).join('')
+    :'<p>Is din koi class nahi. Neeche subjects mein timetable set karo.</p>';
+  const all=today.length&&today.every(({s,k})=>canBunk(s.a,s.n,p)>=k);
+  $('dayVerdict').textContent=today.length?(all?`Pura ${DAYS[day]} bunk kar sakte ho 🎉`:`Pura ${DAYS[day]} bunk mat karna`):'';
+}
+
+// Leaderboard: share codes carry name, % and bunks; no server needed.
+const enc=o=>'BUNK-'+btoa(unescape(encodeURIComponent(JSON.stringify(o))));
+function dec(s){
+  const m=String(s).trim().match(/^BUNK-([A-Za-z0-9+/=]+)$/);if(!m)return null;
+  try{const o=JSON.parse(decodeURIComponent(escape(atob(m[1])))),name=String(o.n||'').trim().slice(0,30),pct=Number(o.p),b=Number(o.b);
+    if(!name||!isFinite(pct)||!isFinite(b)||pct<0||pct>100||b<0||b>9999)return null;
+    return{name,pct:Math.round(pct*10)/10,b:Math.floor(b)}}catch(e){return null}
+}
+console.assert(dec(enc({n:'Ravi 😎',p:80.04,b:5})).name==='Ravi 😎'&&dec('BUNK-xyz')===null&&dec('hello')===null,'share code');
+
+function renderLb(){
+  const st=stats(),me={name:state.me||'Main',pct:Math.round(st.pct*10)/10,b:st.bunks,me:true};
+  const rows=[me,...state.friends].sort((x,y)=>y.b-x.b);
+  $('lb').innerHTML=rows.map((r,i)=>`<li class="${r.me?'me':''}"><span>${i===0?'🏆':i+1}</span><span class="n">${esc(r.name)}${r.me?' (tum)':''}</span><span>${r.b} bunk · ${r.pct}%</span>${r.me?'<span></span>':`<button class="del" data-fr="${esc(r.name)}" aria-label="Remove ${esc(r.name)}">×</button>`}</li>`).join('');
+}
+$('meName').addEventListener('input',e=>{state.me=e.target.value.trim().slice(0,30);update()});
+$('myCode').addEventListener('click',()=>{if(!state.me){$('lbMsg').textContent='Pehle apna naam daalo';$('meName').focus();return}const st=stats();copy(enc({n:state.me,p:Math.round(st.pct*10)/10,b:st.bunks}),$('lbMsg'),'Code copy ho gaya, group mein paste karo 👍')});
+$('addCode').addEventListener('click',()=>{const f=dec($('codeIn').value);if(!f){$('lbMsg').textContent='Yeh code sahi nahi lag raha';return}
+  state.friends=state.friends.filter(x=>x.name!==f.name).concat(f).slice(-50);$('codeIn').value='';$('lbMsg').textContent=`${f.name} add ho gaya`;update()});
+$('lb').addEventListener('click',e=>{const b=e.target.closest('[data-fr]');if(!b)return;state.friends=state.friends.filter(x=>x.name!==b.dataset.fr);update()});
+
+// Wrapped card drawn on a canvas, shown as an image so phones can long-press to save.
+$('wrapBtn').addEventListener('click',()=>{
+  const st=stats();if(!st.N){$('wrapMsg').textContent='Pehle attendance daalo';return}
+  const c=document.createElement('canvas');c.width=1080;c.height=1350;const g=c.getContext('2d'),H='"Archivo Black",Impact,sans-serif',B='Inter,system-ui,sans-serif';
+  g.fillStyle='#ffd400';g.fillRect(0,0,1080,1350);g.fillStyle='#111';g.fillRect(0,0,1080,250);
+  g.fillStyle='#ffd400';g.font=`86px ${H}`;g.fillText('BUNK WRAPPED',70,160,940);
+  g.fillStyle='#111';g.font=`600 48px ${B}`;g.fillText((state.me||'Mera')+' ka semester',70,350,940);
+  g.font=`260px ${H}`;g.fillText(String(st.bunks),70,620,940);
+  g.font=`600 54px ${B}`;g.fillText('classes bunk ki 😎',70,700,940);
+  g.font=`500 46px ${B}`;g.fillText(st.top?`Sabse zyada: ${st.top.name} (${st.top.n-st.top.a})`:'Ek bhi bunk nahi? Wow 🤓',70,820,940);
+  g.fillText(`Attendance: ${st.pct.toFixed(1)}%`,70,900,940);
+  g.fillStyle='#111';g.fillRect(70,980,940,170);g.fillStyle='#ffd400';g.font=`64px ${H}`;g.fillText(rank(st),110,1090,860);
+  g.fillStyle='#111';g.font=`600 38px ${B}`;g.fillText('Apni check kar: Kitni bunk kar sakta hoon?',70,1260,940);
+  const url=c.toDataURL('image/png');$('wrapImg').src=url;$('wrapImg').hidden=false;$('wrapDl').href=url;$('wrapAct').hidden=false;
+  $('wrapMsg').textContent='Phone pe image ko long-press karke save karo, ya Download dabao.';
+});
+
+let exI=-1;
+$('exNew').addEventListener('click',()=>{let i;do{i=Math.floor(Math.random()*EXCUSES.length)}while(i===exI);exI=i;$('excuse').textContent=EXCUSES[i];$('exMsg').textContent=''});
+$('exCopy').addEventListener('click',()=>{if(exI<0){$('exMsg').textContent='Pehle bahana banao';return}copy(EXCUSES[exI],$('exMsg'),'Copy ho gaya 😉')});
+
+$('dpick').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;day=+b.dataset.d;renderPlan()});
+$('list').addEventListener('input',e=>{const t=e.target,i=+t.dataset.i,k=t.dataset.k;if(!k)return;state.subs[i][k]=k==='name'?t.value:Math.max(0,parseInt(t.value,10)||0);if(k==='name')$('nm'+i).textContent=t.value||'Naya subject';update()});
+// Number boxes: select on focus so typing replaces the old value.
+$('list').addEventListener('focusin',e=>{if(e.target.type==='number')e.target.select()});
+$('list').addEventListener('click',e=>{const q=e.target.closest('[data-qgo],[data-qskip]');if(q){const s=state.subs[+(q.dataset.qgo??q.dataset.qskip)];s.n++;if(q.dataset.qgo!==undefined)s.a++;return renderList()}});
+let resetArmed=false;
+$('reset').addEventListener('click',()=>{if(!resetArmed){resetArmed=true;$('reset').textContent='Pakka? Dobara dabao';setTimeout(()=>{resetArmed=false;$('reset').textContent='Sab clear karo'},4000);return}
+  resetArmed=false;$('reset').textContent='Sab clear karo';state.subs=[{name:'',a:0,n:0,days:[0,0,0,0,0,0]}];state.friends=[];renderList();$('name0').focus()});
+$('list').addEventListener('click',e=>{const t=e.target.closest('[data-day]');if(t){const s=state.subs[+t.dataset.i],j=+t.dataset.day,c=s.days[j]=(s.days[j]+1)%4;
+  // update in place so the open timetable panel stays open
+  t.classList.toggle('on',c>0);t.textContent=DAYS[j]+(c>1?' ×'+c:'');t.setAttribute('aria-label',`${DAYS[j]}: ${c} classes`);return update()}const d=e.target.closest('[data-del]');if(!d)return;state.subs.splice(+d.dataset.del,1);renderList()});
+$('add').addEventListener('click',()=>{state.subs.push({name:'Naya subject',a:0,n:0,days:[0,0,0,0,0,0]});renderList();$('name'+(state.subs.length-1)).select()});
+$('tgtSel').addEventListener('change',e=>{state.p=+e.target.value;update()});
+
+// Login sync: a logged-in user's data is also kept in Supabase, so it follows them to any device.
+let user=null,pushTimer;
+const acct=html=>{$('acct').innerHTML=html};
+const acctIdle=()=>user?`☁️ Data <b>${esc(user.email)}</b> ke account mein save ho raha hai · <button class="link" id="logout">Logout</button>`:'<a class="btn ghost login" href="login.html">🔐 Login karo</a> <span>taaki data har phone pe save rahe</span>';
+function push(){
+  if(!user)return;clearTimeout(pushTimer);
+  pushTimer=setTimeout(async()=>{
+    const{error}=await sb.from('bunk_data').upsert({user_id:user.id,data:state,updated_at:new Date().toISOString()});
+    acct(error?'⚠️ Cloud pe save nahi hua: '+esc(error.message)+' · '+acctIdle():acctIdle());
+  },800);
+}
+async function sync(){
+  acct('☁️ Data la rahe hain…');
+  const{data,error}=await sb.from('bunk_data').select('data').eq('user_id',user.id).maybeSingle();
+  if(error)return acct('⚠️ Cloud se data nahi aaya: '+esc(error.message)+' · '+acctIdle());
+  // Data saved here by a different account (shared phone) must not leak into this one.
+  const mine=!state.uid||state.uid===user.id,cloud=data&&data.data,localUsed=mine&&state.subs.some(s=>s.n>0||s.name);
+  // Otherwise keep whichever copy was edited last, so logging in never wipes newer work.
+  if(cloud&&cloud.subs&&(!localUsed||(cloud.t||0)>=(state.t||0))){lastSaved='';start(cloud)}
+  else{if(!mine){lastSaved='';start(structuredClone(sample))}state.uid=user.id;save();push()}
+  acct(acctIdle());
+}
+const ungate=()=>document.body.classList.remove('gated');
+$('gSkip').addEventListener('click',()=>{try{sessionStorage.setItem('bunk-skip-login','1')}catch(e){}ungate()});
+if(!sb)ungate(); // login library didn't load: don't trap anyone on the login screen
+else{
+  const gCreds=()=>({email:$('gEmail').value.trim(),password:$('gPw').value});
+  $('gateForm').addEventListener('submit',async e=>{e.preventDefault();$('gMsg').textContent='Login ho raha hai…';
+    const{error}=await sb.auth.signInWithPassword(gCreds());$('gMsg').textContent=error?authError(error):''});
+  $('gSignup').addEventListener('click',async()=>{if(!$('gateForm').reportValidity())return;$('gMsg').textContent='Account ban raha hai…';
+    const{data,error}=await sb.auth.signUp({...gCreds(),options:{emailRedirectTo:location.origin+'/'}});
+    $('gMsg').textContent=error?authError(error):data.session?'':'Bas ek step: apna email kholo aur confirm link dabao. Phir yahan login karo.'});
+}
+if(sb){
+  $('acct').addEventListener('click',e=>{if(e.target.id==='logout')sb.auth.signOut()});
+  sb.auth.onAuthStateChange((_e,session)=>{
+    const was=user;user=session?session.user:null;acct(acctIdle());
+    if(user)ungate();
+    if(user&&(!was||was.id!==user.id))setTimeout(sync); // Supabase calls inside this callback can deadlock
+  });
+}
+
+const start=d=>{
+  state=(d&&d.subs)?d:(load()||structuredClone(sample));
+  // older saves lack timetable / leaderboard fields
+  state.subs.forEach(s=>{if(!Array.isArray(s.days))s.days=[0,0,0,0,0,0]});
+  if(typeof state.me!=='string')state.me='';if(!Array.isArray(state.friends))state.friends=[];
+  $('meName').value=state.me;renderList();
+};
+window.claude?.hot?.snapshot(()=>state);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>

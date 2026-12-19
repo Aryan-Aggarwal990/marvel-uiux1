@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Attendance percentage kaise calculate karein (formula + examples)</title>
+<meta name="description" content="College attendance percentage nikalne ka formula, 75% ke liye kitni classes bunk kar sakte ho aur kitni attend karni padengi, examples ke saath.">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><a href="/">Kitni bunk kar sakta hoon?</a></header>
+<main><article>
+<h1>Attendance percentage kaise calculate karein</h1>
+<p>Attendance ka hisaab simple hai, bas formula yaad hona chahiye. Is page pe teen cheezein seekhoge: abhi ka percentage, kitni classes aur bunk kar sakte ho, aur kitni lagatar attend karni padengi.</p>
+
+<h2>1. Abhi ka attendance percentage</h2>
+<div class="box"><code>Attendance % = (Attended classes ÷ Total classes) × 100</code></div>
+<p><b>Example:</b> 40 mein se 33 classes attend ki. 33 ÷ 40 × 100 = <b>82.5%</b>.</p>
+
+<h2>2. Kitni classes aur bunk kar sakte ho</h2>
+<p>Bunk karne se attended same rehta hai, par total badhta hai. 75% target ke liye:</p>
+<div class="box"><code>Bunk possible = floor( (Attended ÷ 0.75) − Total )</code></div>
+<p><b>Example:</b> 33 ÷ 0.75 = 44. Phir 44 − 40 = <b>4 classes</b> aur chhod sakte ho. 5th bunk pe 33/45 = 73.3% ho jaayega, jo 75% se neeche hai.</p>
+<p>Kisi aur target ke liye 0.75 ki jagah woh number daalo: 80% ke liye 0.80, 65% ke liye 0.65.</p>
+
+<h2>3. Attendance kam hai toh kitni attend karni padengi</h2>
+<p>Har attended class se attended aur total dono 1 badhte hain. 75% tak pahunchne ke liye:</p>
+<div class="box"><code>Lagatar attend = ceil( (0.75 × Total − Attended) ÷ 0.25 )</code></div>
+<p><b>Example:</b> 30 mein se 20 attend ki (66.7%). (0.75 × 30 − 20) ÷ 0.25 = 2.5 ÷ 0.25 = <b>10 classes</b> lagatar. Check: 30/40 = 75% ✓</p>
+<p>Doosre target ke liye 0.75 aur 0.25 badlo. 80% ke liye 0.80 aur 0.20.</p>
+
+<h2>Subject-wise ya overall?</h2>
+<p>Kai colleges har subject mein alag se 75% maangte hain, aur kuch sirf overall dekhte hain. Agar subject-wise rule hai, toh overall 85% hone pe bhi ek subject ka 70% problem bana sakta hai. Apne college ka rule zaroor check karo.</p>
+
+<h2>Shortcut: calculator use karo</h2>
+<p>Har baar formula lagane ki zaroorat nahi. Hamara calculator har subject ka hisaab khud karta hai, timetable ke hisaab se bhi batata hai ki aaj kaunsi class chhodna safe hai.</p>
+<a class="cta" href="/">Calculator kholo</a>
+
+<h2>Aur padho</h2>
+<ul>
+<li><a href="75-percent-attendance-rule.html">75% attendance rule kya hai</a></li>
+<li><a href="attendance-kam-hai-kya-karein.html">Attendance kam hai? Ab kya karein</a></li>
+</ul>
+</article></main>
+<footer><nav><a href="/">Calculator</a><a href="about.html">About</a><a href="contact.html">Contact</a><a href="privacy.html">Privacy Policy</a></nav></footer>
+</body>
+</html>

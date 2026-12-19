@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Login | Kitni bunk kar sakta hoon?</title>
+<meta name="description" content="Login karo aur apni attendance har phone aur laptop pe save rakho.">
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+button.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.msg{font-weight:600;min-height:1.5em;margin:12px 0 0}
+</style>
+</head>
+<body>
+<header><a href="/">Kitni bunk kar sakta hoon?</a></header>
+<main><article>
+<h1>Login</h1>
+<p>Login karo aur apni attendance, subjects aur timetable <b>har phone aur laptop pe</b> save rakho. Browser clear hone pe bhi data nahi jaayega.</p>
+
+<form id="form" hidden>
+  <label for="email">Email</label>
+  <input id="email" type="email" required autocomplete="email" placeholder="tum@example.com">
+  <label for="pw">Password</label>
+  <input id="pw" type="password" required minlength="6" autocomplete="current-password" placeholder="kam se kam 6 characters">
+  <div class="btns">
+    <button type="submit">Login karo</button>
+    <button type="button" class="ghost" id="signup">Naya account banao</button>
+  </div>
+</form>
+
+<div id="in" hidden>
+  <p>Tum <b id="who"></b> se logged in ho. Tumhara data is account mein save ho raha hai.</p>
+  <div class="btns"><a class="cta" href="/">Calculator kholo</a><button type="button" class="ghost" id="logout">Logout</button></div>
+</div>
+
+<p class="msg" id="msg" role="status"></p>
+<p class="mut">Login optional hai. Bina login ke bhi calculator chalta hai, bas data sirf isi browser mein rehta hai. <a href="privacy.html">Privacy Policy</a></p>
+</article></main>
+<footer><nav><a href="/">Calculator</a><a href="about.html">About</a><a href="contact.html">Contact</a><a href="privacy.html">Privacy Policy</a></nav></footer>
+
+<!-- Self-hosted: some Indian ISPs block cdn.jsdelivr.net, which hid the login. -->
+<script src="vendor/supabase-2.117.2.js"></script>
+<script src="account.js"></script>
+<script>
+{
+const $ = (id) => document.getElementById(id);
+const say = (t) => { $("msg").textContent = t; };
+const creds = () => ({ email: $("email").value.trim(), password: $("pw").value });
+
+if (!sb) say("Login abhi load nahi hua. Internet check karke page reload karo.");
+else {
+  sb.auth.onAuthStateChange((_e, session) => {
+    const user = session ? session.user : null;
+    $("form").hidden = !!user;
+    $("in").hidden = !user;
+    $("who").textContent = user ? user.email : "";
+  });
+
+  $("form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    say("Login ho raha hai…");
+    const { error } = await sb.auth.signInWithPassword(creds());
+    if (error) return say(authError(error));
+    location.href = "/";
+  });
+
+  $("signup").addEventListener("click", async () => {
+    if (!$("form").reportValidity()) return;
+    say("Account ban raha hai…");
+    const { data, error } = await sb.auth.signUp({ ...creds(), options: { emailRedirectTo: location.origin + "/" } });
+    if (error) return say(authError(error));
+    if (data.session) location.href = "/";
+    else say("Bas ek step: apna email kholo aur confirm link dabao. Phir yahan login karo.");
+  });
+
+  $("logout").addEventListener("click", async () => {
+    await sb.auth.signOut();
+    say("Logout ho gaye. Data is browser mein abhi bhi hai.");
+  });
+}
+}
+</script>
+</body>
+</html>
