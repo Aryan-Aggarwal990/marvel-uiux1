@@ -1,7 +1,7 @@
 From bd326bf981b378df926b0413f0ce6d64cc75a778 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 19 Dec 2026 16:24:48 +0000
-Subject: [PATCH 1/5] Add optional login that saves calculator data to the
+Subject: [PATCH 1/6] Add optional login that saves calculator data to the
  user's account
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -270,7 +270,7 @@ index 0000000..4aba1dd
 From ed8287888d3dd0a6d22eefa4557ac5e94d23bd6c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 19 Dec 2026 16:34:54 +0000
-Subject: [PATCH 2/5] Self-host supabase-js and always show the Login button
+Subject: [PATCH 2/6] Self-host supabase-js and always show the Login button
 
 Some Indian ISPs block cdn.jsdelivr.net, which left the login hidden.
 
@@ -363,7 +363,7 @@ index 0000000..b51e7b9
 From 6af80870614b217482e0857c54b255a8202b3030 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 19 Dec 2026 16:39:04 +0000
-Subject: [PATCH 3/5] Show the login screen first on the home page, with a skip
+Subject: [PATCH 3/6] Show the login screen first on the home page, with a skip
  option
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -443,7 +443,7 @@ index bd2d082..cfc44d1 100644
 From 931795eab5c7f6006e13392d485cfbef36a5349e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 19 Dec 2026 23:05:45 +0000
-Subject: [PATCH 4/5] Add forgot-password reset to the login
+Subject: [PATCH 4/6] Add forgot-password reset to the login
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01B9YSutkqvqcNVyXaomYp1d
@@ -549,7 +549,7 @@ index 4492e05..ec23d32 100644
 From 14f6a07299d0d2bf85d614682e5a9bdc5af53c66 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 19 Dec 2026 23:09:43 +0000
-Subject: [PATCH 5/5] Explain reset errors in Hinglish and show expired-link
+Subject: [PATCH 5/6] Explain reset errors in Hinglish and show expired-link
  errors
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -589,6 +589,44 @@ index ec23d32..dd650f3 100644
    sb.auth.onAuthStateChange((event, session) => {
      if (event === "PASSWORD_RECOVERY") recovering = true;
      const user = session ? session.user : null;
+-- 
+2.43.0
+
+
+From ec789f451eaf2505f5ee77cb3e030da542f38fdb Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 23:25:26 +0000
+Subject: [PATCH 6/6] Save the last edit and clear the device on logout
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01B9YSutkqvqcNVyXaomYp1d
+---
+ index.html | 9 ++++++++-
+ 1 file changed, 8 insertions(+), 1 deletion(-)
+
+diff --git a/index.html b/index.html
+index 319619d..04845b3 100644
+--- a/index.html
++++ b/index.html
+@@ -374,10 +374,17 @@ else{
+     $('gMsg').textContent=error?authError(error):data.session?'':'Bas ek step: apna email kholo aur confirm link dabao. Phir yahan login karo.'});
+ }
+ if(sb){
+-  $('acct').addEventListener('click',e=>{if(e.target.id==='logout')sb.auth.signOut()});
++  $('acct').addEventListener('click',async e=>{if(e.target.id!=='logout')return;
++    // Save the latest edit first: logging out clears this device's copy.
++    clearTimeout(pushTimer);
++    const{error}=await sb.from('bunk_data').upsert({user_id:user.id,data:state,updated_at:new Date().toISOString()});
++    if(error)return acct('⚠️ Save nahi hua, isliye logout roka (internet check karo): '+esc(error.message)+' · '+acctIdle());
++    sb.auth.signOut()});
+   sb.auth.onAuthStateChange((_e,session)=>{
+     const was=user;user=session?session.user:null;acct(acctIdle());
+     if(user)ungate();
++    // Data saved for an account that's now logged out stays in the cloud; don't show it on this device.
++    if(!user&&state.uid){lastSaved='';start(structuredClone(sample))}
+     if(user&&(!was||was.id!==user.id))setTimeout(sync); // Supabase calls inside this callback can deadlock
+   });
+ }
 -- 
 2.43.0
 

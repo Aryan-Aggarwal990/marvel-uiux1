@@ -374,10 +374,17 @@ else{
     $('gMsg').textContent=error?authError(error):data.session?'':'Bas ek step: apna email kholo aur confirm link dabao. Phir yahan login karo.'});
 }
 if(sb){
-  $('acct').addEventListener('click',e=>{if(e.target.id==='logout')sb.auth.signOut()});
+  $('acct').addEventListener('click',async e=>{if(e.target.id!=='logout')return;
+    // Save the latest edit first: logging out clears this device's copy.
+    clearTimeout(pushTimer);
+    const{error}=await sb.from('bunk_data').upsert({user_id:user.id,data:state,updated_at:new Date().toISOString()});
+    if(error)return acct('⚠️ Save nahi hua, isliye logout roka (internet check karo): '+esc(error.message)+' · '+acctIdle());
+    sb.auth.signOut()});
   sb.auth.onAuthStateChange((_e,session)=>{
     const was=user;user=session?session.user:null;acct(acctIdle());
     if(user)ungate();
+    // Data saved for an account that's now logged out stays in the cloud; don't show it on this device.
+    if(!user&&state.uid){lastSaved='';start(structuredClone(sample))}
     if(user&&(!was||was.id!==user.id))setTimeout(sync); // Supabase calls inside this callback can deadlock
   });
 }
