@@ -63,6 +63,9 @@ if (!sb) say("Login abhi load nahi hua. Internet check karke page reload karo.")
 else {
   // A reset-password email link lands here with type=recovery; show the new-password form instead.
   let recovering = location.hash.includes("type=recovery");
+  // An expired or already-used link comes back with an error in the URL instead of a session.
+  const linkErr = new URLSearchParams(location.hash.slice(1) || location.search).get("error_description");
+  if (linkErr) say(authError({ message: linkErr }));
   sb.auth.onAuthStateChange((event, session) => {
     if (event === "PASSWORD_RECOVERY") recovering = true;
     const user = session ? session.user : null;
