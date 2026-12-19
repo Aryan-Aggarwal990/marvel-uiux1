@@ -7,4 +7,5 @@ const authError = (e) =>
   : /not confirmed/i.test(e.message) ? "Pehle email confirm karo: inbox mein link dabao."
   : /invalid login/i.test(e.message) ? "Email ya password galat hai."
   : /already registered/i.test(e.message) ? "Is email se account pehle se hai. Login karo."
+  : /different from the old/i.test(e.message) ? "Naya password purane se alag hona chahiye."
   : e.message;

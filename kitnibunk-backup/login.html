@@ -12,6 +12,7 @@
 .btns{display:flex;flex-wrap:wrap;gap:10px}
 button.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
 .msg{font-weight:600;min-height:1.5em;margin:12px 0 0}
+button.link{background:none;color:inherit;text-decoration:underline;padding:0;min-height:44px;margin-top:10px;font-weight:600}
 </style>
 </head>
 <body>
@@ -29,6 +30,14 @@ button.ghost{background:transparent;color:var(--ink);border:2px solid var(--line
     <button type="submit">Login karo</button>
     <button type="button" class="ghost" id="signup">Naya account banao</button>
   </div>
+  <button type="button" class="link" id="forgot">Password bhool gaye?</button>
+</form>
+
+<form id="reset" hidden>
+  <h2>Naya password banao</h2>
+  <label for="newpw">Naya password</label>
+  <input id="newpw" type="password" required minlength="6" autocomplete="new-password" placeholder="kam se kam 6 characters">
+  <button type="submit">Password badlo</button>
 </form>
 
 <div id="in" hidden>
@@ -52,10 +61,14 @@ const creds = () => ({ email: $("email").value.trim(), password: $("pw").value }
 
 if (!sb) say("Login abhi load nahi hua. Internet check karke page reload karo.");
 else {
-  sb.auth.onAuthStateChange((_e, session) => {
+  // A reset-password email link lands here with type=recovery; show the new-password form instead.
+  let recovering = location.hash.includes("type=recovery");
+  sb.auth.onAuthStateChange((event, session) => {
+    if (event === "PASSWORD_RECOVERY") recovering = true;
     const user = session ? session.user : null;
     $("form").hidden = !!user;
-    $("in").hidden = !user;
+    $("reset").hidden = !(user && recovering);
+    $("in").hidden = !user || recovering;
     $("who").textContent = user ? user.email : "";
   });
 
@@ -74,6 +87,22 @@ else {
     if (error) return say(authError(error));
     if (data.session) location.href = "/";
     else say("Bas ek step: apna email kholo aur confirm link dabao. Phir yahan login karo.");
+  });
+
+  $("forgot").addEventListener("click", async () => {
+    if (!$("email").reportValidity()) return say("Pehle upar apna email daalo, phir yeh dabao.");
+    say("Link bhej rahe hain…");
+    const { error } = await sb.auth.resetPasswordForEmail($("email").value.trim(), { redirectTo: location.origin + "/login.html" });
+    say(error ? authError(error) : "Agar is email se account hai, toh password reset link bhej diya. Inbox aur spam dono check karo.");
+  });
+
+  $("reset").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    say("Password badal rahe hain…");
+    const { error } = await sb.auth.updateUser({ password: $("newpw").value });
+    if (error) return say(authError(error));
+    say("Password badal gaya ✅ Calculator khul raha hai…");
+    setTimeout(() => { location.href = "/"; }, 1200);
   });
 
   $("logout").addEventListener("click", async () => {
