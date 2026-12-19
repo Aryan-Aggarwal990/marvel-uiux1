@@ -8,6 +8,7 @@
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 
 body {
   margin: 0;
@@ -58,3 +59,11 @@ a { color: var(--accent); }
 .gallery figcaption { padding: 6px 10px; font-size: 0.9rem; color: var(--muted); }
 
 footer { text-align: center; padding: 24px 16px; color: var(--muted); font-size: 0.9rem; }
+
+form { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin-bottom: 12px; }
+label { display: flex; flex-direction: column; font-size: 0.9rem; color: var(--muted); }
+input { font: inherit; padding: 6px 8px; border: 1px solid var(--border); background: var(--surface); }
+button { font: inherit; padding: 6px 14px; border: 1px solid var(--accent); background: var(--accent); color: #fff; cursor: pointer; }
+button[type="button"] { background: var(--surface); color: var(--accent); }
+.gallery figure { position: relative; }
+.gallery .delete { position: absolute; top: 6px; right: 6px; padding: 2px 8px; font-size: 0.8rem; }

@@ -13,6 +13,7 @@
       <a href="#about">About</a>
       <a href="#photos">Photos</a>
       <a href="#contact">Contact</a>
+      <a href="#account" id="account-link" hidden>Login</a>
     </nav>
   </header>
 
@@ -28,6 +29,25 @@
       <div class="gallery" id="gallery"></div>
     </section>
 
+    <section id="account" hidden>
+      <h2>Account</h2>
+      <form id="login-form">
+        <label>Email <input type="email" id="email" required autocomplete="email"></label>
+        <label>Password <input type="password" id="password" required minlength="6" autocomplete="current-password"></label>
+        <button type="submit">Log in</button>
+        <button type="button" id="signup-btn">Sign up</button>
+      </form>
+      <div id="signed-in" hidden>
+        <p>Signed in as <strong id="user-email"></strong> <button type="button" id="logout-btn">Log out</button></p>
+        <form id="upload-form">
+          <label>Photo <input type="file" id="photo-file" accept="image/jpeg,image/png,image/webp,image/gif" required></label>
+          <label>Caption <input type="text" id="photo-caption" maxlength="200"></label>
+          <button type="submit">Add photo</button>
+        </form>
+      </div>
+      <p id="account-msg" role="status"></p>
+    </section>
+
     <section id="contact">
       <h2>Contact</h2>
       <p>Email: <a href="mailto:you@example.com">you@example.com</a></p>
@@ -36,6 +56,8 @@
 
   <footer>&copy; <span id="year"></span> Luckychatora</footer>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js"></script>
+  <script src="config.js"></script>
   <script src="script.js"></script>
 </body>
 </html>
